@@ -1,0 +1,142 @@
+erDiagram
+    SUCURSAL ||--|| FOLIO_SUCURSAL : "numera con"
+    SUCURSAL ||--o{ EMPLEADO : "es base de"
+    SUCURSAL ||--o{ CLIENTE : "da de alta"
+    SUCURSAL ||--o{ INVENTARIO : "almacena"
+    PRODUCTO ||--o{ INVENTARIO : "se almacena en"
+    CATEGORIA ||--o{ PRODUCTO : "clasifica"
+    MARCA_VEHICULO ||--o{ MODELO_VEHICULO : "tiene"
+    PRODUCTO ||--o{ COMPATIBILIDAD : "aplica a"
+    MODELO_VEHICULO ||--o{ COMPATIBILIDAD : "admite"
+    SUCURSAL ||--o{ VENTA : "registra"
+    CLIENTE |o--o{ VENTA : "compra"
+    EMPLEADO ||--o{ VENTA : "atiende"
+    VENTA ||--|{ DETALLE_VENTA : "contiene"
+    PRODUCTO ||--o{ DETALLE_VENTA : "se vende en"
+    PROVEEDOR ||--o{ COMPRA : "factura"
+    SUCURSAL ||--o{ COMPRA : "recibe"
+    COMPRA ||--|{ DETALLE_COMPRA : "contiene"
+    PRODUCTO ||--o{ DETALLE_COMPRA : "se compra en"
+    SUCURSAL ||--o{ TRASPASO : "envía"
+    SUCURSAL ||--o{ TRASPASO : "recibe"
+    PRODUCTO ||--o{ TRASPASO : "se traspasa"
+
+    SUCURSAL {
+        smallint id_sucursal PK
+        char clave UK
+        varchar nombre
+        varchar municipio
+        varchar direccion
+        date fecha_apertura
+    }
+    FOLIO_SUCURSAL {
+        smallint id_sucursal PK, FK
+        int ultimo_folio
+    }
+    EMPLEADO {
+        int id_empleado PK
+        smallint id_sucursal_base FK
+        varchar nombre
+        varchar puesto
+        date fecha_ingreso
+        boolean activo
+    }
+    CLIENTE {
+        int id_cliente PK
+        varchar tipo
+        varchar nombre
+        varchar rfc UK "nulo en particulares"
+        char telefono
+        char codigo_postal
+        numeric limite_credito
+        smallint dias_credito
+        smallint id_sucursal_alta FK
+        date fecha_alta
+    }
+    CATEGORIA {
+        smallint id_categoria PK
+        varchar clave UK
+        varchar nombre UK
+    }
+    PRODUCTO {
+        int id_producto PK
+        varchar sku UK
+        varchar fabricante UK "UK compuesta con numero_parte"
+        varchar numero_parte UK
+        varchar descripcion
+        smallint id_categoria FK
+        varchar unidad
+        numeric costo
+        numeric precio_lista
+        boolean activo
+    }
+    MARCA_VEHICULO {
+        smallint id_marca PK
+        varchar nombre UK
+    }
+    MODELO_VEHICULO {
+        smallint id_modelo PK
+        smallint id_marca FK, UK
+        varchar nombre UK
+    }
+    COMPATIBILIDAD {
+        int id_producto PK, FK
+        smallint id_modelo PK, FK
+        smallint anio_desde
+        smallint anio_hasta
+    }
+    PROVEEDOR {
+        smallint id_proveedor PK
+        varchar razon_social
+        varchar rfc UK
+        char telefono
+        smallint dias_entrega
+    }
+    INVENTARIO {
+        smallint id_sucursal PK, FK
+        int id_producto PK, FK
+        int existencia
+        int stock_minimo
+        int stock_maximo
+        varchar ubicacion
+    }
+    VENTA {
+        smallint id_sucursal PK, FK "llave de partición"
+        int folio PK
+        timestamp fecha_hora
+        int id_cliente FK "nulo = público en general"
+        int id_empleado FK
+        varchar forma_pago
+        varchar canal
+    }
+    DETALLE_VENTA {
+        smallint id_sucursal PK, FK "llave de partición"
+        int folio PK, FK
+        int id_producto PK, FK
+        int cantidad
+        numeric precio_unitario
+        numeric costo_unitario
+        numeric descuento_pct
+    }
+    COMPRA {
+        int id_compra PK
+        smallint id_proveedor FK, UK
+        varchar folio_factura UK
+        smallint id_sucursal FK
+        date fecha
+    }
+    DETALLE_COMPRA {
+        int id_compra PK, FK
+        int id_producto PK, FK
+        int cantidad
+        numeric costo_unitario
+    }
+    TRASPASO {
+        int id_traspaso PK
+        smallint id_sucursal_origen FK
+        smallint id_sucursal_destino FK
+        int id_producto FK
+        int cantidad
+        date fecha
+        varchar estatus
+    }
