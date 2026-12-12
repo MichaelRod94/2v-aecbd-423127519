@@ -1,0 +1,285 @@
+== I1 antes
+                                                         QUERY PLAN                                                         
+----------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=1266.24..1266.40 rows=63 width=23) (actual time=16.253..16.260 rows=47 loops=1)
+   Sort Key: venta.fecha_hora DESC
+   Sort Method: quicksort  Memory: 27kB
+   Buffers: shared hit=479
+   ->  Append  (cost=0.00..1264.36 rows=63 width=23) (actual time=0.454..16.149 rows=47 loops=1)
+         Buffers: shared hit=476
+         ->  Seq Scan on venta_izc venta_1  (cost=0.00..320.45 rows=1 width=23) (actual time=0.451..3.439 rows=2 loops=1)
+               Filter: ((fecha_hora >= '2025-06-01 00:00:00'::timestamp without time zone) AND (id_cliente = 197))
+               Rows Removed by Filter: 13295
+               Buffers: shared hit=121
+         ->  Seq Scan on venta_tla venta_2  (cost=0.00..417.44 rows=1 width=23) (actual time=5.950..5.951 rows=0 loops=1)
+               Filter: ((fecha_hora >= '2025-06-01 00:00:00'::timestamp without time zone) AND (id_cliente = 197))
+               Rows Removed by Filter: 17363
+               Buffers: shared hit=157
+         ->  Seq Scan on venta_eca venta_3  (cost=0.00..255.25 rows=59 width=23) (actual time=0.882..3.270 rows=45 loops=1)
+               Filter: ((fecha_hora >= '2025-06-01 00:00:00'::timestamp without time zone) AND (id_cliente = 197))
+               Rows Removed by Filter: 10572
+               Buffers: shared hit=96
+         ->  Seq Scan on venta_nau venta_4  (cost=0.00..190.95 rows=1 width=23) (actual time=2.399..2.400 rows=0 loops=1)
+               Filter: ((fecha_hora >= '2025-06-01 00:00:00'::timestamp without time zone) AND (id_cliente = 197))
+               Rows Removed by Filter: 7930
+               Buffers: shared hit=72
+         ->  Seq Scan on venta_tul venta_5  (cost=0.00..79.94 rows=1 width=23) (actual time=1.064..1.064 rows=0 loops=1)
+               Filter: ((fecha_hora >= '2025-06-01 00:00:00'::timestamp without time zone) AND (id_cliente = 197))
+               Rows Removed by Filter: 3329
+               Buffers: shared hit=30
+ Planning:
+   Buffers: shared hit=376
+ Planning Time: 17.590 ms
+ Execution Time: 16.321 ms
+(30 filas)
+
+== I1 después
+                                                                                 QUERY PLAN                                                                                  
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=129.66..129.82 rows=63 width=23) (actual time=0.146..0.148 rows=47 loops=1)
+   Sort Key: venta.fecha_hora DESC
+   Sort Method: quicksort  Memory: 27kB
+   Buffers: shared hit=33 read=10
+   ->  Append  (cost=0.29..127.78 rows=63 width=23) (actual time=0.026..0.134 rows=47 loops=1)
+         Buffers: shared hit=33 read=10
+         ->  Index Scan Backward using venta_izc_id_cliente_fecha_hora_idx on venta_izc venta_1  (cost=0.29..8.30 rows=1 width=23) (actual time=0.025..0.027 rows=2 loops=1)
+               Index Cond: ((id_cliente = 197) AND (fecha_hora >= '2025-06-01 00:00:00'::timestamp without time zone))
+               Buffers: shared hit=3 read=2
+         ->  Index Scan Backward using venta_tla_id_cliente_fecha_hora_idx on venta_tla venta_2  (cost=0.29..8.31 rows=1 width=23) (actual time=0.019..0.019 rows=0 loops=1)
+               Index Cond: ((id_cliente = 197) AND (fecha_hora >= '2025-06-01 00:00:00'::timestamp without time zone))
+               Buffers: shared read=2
+         ->  Bitmap Heap Scan on venta_eca venta_3  (cost=4.89..94.25 rows=59 width=23) (actual time=0.029..0.048 rows=45 loops=1)
+               Recheck Cond: ((id_cliente = 197) AND (fecha_hora >= '2025-06-01 00:00:00'::timestamp without time zone))
+               Heap Blocks: exact=30
+               Buffers: shared hit=30 read=2
+               ->  Bitmap Index Scan on venta_eca_id_cliente_fecha_hora_idx  (cost=0.00..4.88 rows=59 width=0) (actual time=0.024..0.024 rows=45 loops=1)
+                     Index Cond: ((id_cliente = 197) AND (fecha_hora >= '2025-06-01 00:00:00'::timestamp without time zone))
+                     Buffers: shared read=2
+         ->  Index Scan Backward using venta_nau_id_cliente_fecha_hora_idx on venta_nau venta_4  (cost=0.28..8.30 rows=1 width=23) (actual time=0.017..0.018 rows=0 loops=1)
+               Index Cond: ((id_cliente = 197) AND (fecha_hora >= '2025-06-01 00:00:00'::timestamp without time zone))
+               Buffers: shared read=2
+         ->  Index Scan Backward using venta_tul_id_cliente_fecha_hora_idx on venta_tul venta_5  (cost=0.28..8.30 rows=1 width=23) (actual time=0.018..0.018 rows=0 loops=1)
+               Index Cond: ((id_cliente = 197) AND (fecha_hora >= '2025-06-01 00:00:00'::timestamp without time zone))
+               Buffers: shared read=2
+ Planning:
+   Buffers: shared hit=203 read=5
+ Planning Time: 5.696 ms
+ Execution Time: 0.186 ms
+(29 filas)
+
+== I2 antes
+                                                      QUERY PLAN                                                      
+----------------------------------------------------------------------------------------------------------------------
+ Append  (cost=0.00..1265.36 rows=263 width=14) (actual time=0.435..2.768 rows=86 loops=1)
+   Buffers: shared hit=476
+   ->  Seq Scan on venta_izc venta_1  (cost=0.00..320.45 rows=66 width=14) (actual time=0.435..0.657 rows=19 loops=1)
+         Filter: ((fecha_hora)::date = '2026-03-14'::date)
+         Rows Removed by Filter: 13278
+         Buffers: shared hit=121
+   ->  Seq Scan on venta_tla venta_2  (cost=0.00..417.44 rows=87 width=14) (actual time=0.567..0.948 rows=28 loops=1)
+         Filter: ((fecha_hora)::date = '2026-03-14'::date)
+         Rows Removed by Filter: 17335
+         Buffers: shared hit=157
+   ->  Seq Scan on venta_eca venta_3  (cost=0.00..255.25 rows=53 width=14) (actual time=0.370..0.533 rows=16 loops=1)
+         Filter: ((fecha_hora)::date = '2026-03-14'::date)
+         Rows Removed by Filter: 10601
+         Buffers: shared hit=96
+   ->  Seq Scan on venta_nau venta_4  (cost=0.00..190.95 rows=40 width=14) (actual time=0.292..0.446 rows=13 loops=1)
+         Filter: ((fecha_hora)::date = '2026-03-14'::date)
+         Rows Removed by Filter: 7917
+         Buffers: shared hit=72
+   ->  Seq Scan on venta_tul venta_5  (cost=0.00..79.94 rows=17 width=14) (actual time=0.027..0.178 rows=10 loops=1)
+         Filter: ((fecha_hora)::date = '2026-03-14'::date)
+         Rows Removed by Filter: 3319
+         Buffers: shared hit=30
+ Planning:
+   Buffers: shared hit=6
+ Planning Time: 0.212 ms
+ Execution Time: 2.783 ms
+(26 filas)
+
+== I2 después
+                                                                     QUERY PLAN                                                                      
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+ Append  (cost=0.29..42.99 rows=69 width=14) (actual time=0.059..0.644 rows=86 loops=1)
+   Buffers: shared hit=8 read=10
+   ->  Index Scan using venta_izc_fecha_hora_idx on venta_izc venta_1  (cost=0.29..8.58 rows=17 width=14) (actual time=0.058..0.239 rows=19 loops=1)
+         Index Cond: ((fecha_hora)::date = '2026-03-14'::date)
+         Buffers: shared hit=2 read=2
+   ->  Index Scan using venta_tla_fecha_hora_idx on venta_tla venta_2  (cost=0.29..8.67 rows=22 width=14) (actual time=0.100..0.112 rows=28 loops=1)
+         Index Cond: ((fecha_hora)::date = '2026-03-14'::date)
+         Buffers: shared hit=1 read=2
+   ->  Index Scan using venta_eca_fecha_hora_idx on venta_eca venta_3  (cost=0.29..8.51 rows=13 width=14) (actual time=0.081..0.091 rows=16 loops=1)
+         Index Cond: ((fecha_hora)::date = '2026-03-14'::date)
+         Buffers: shared hit=3 read=2
+   ->  Index Scan using venta_nau_fecha_hora_idx on venta_nau venta_4  (cost=0.28..8.46 rows=10 width=14) (actual time=0.092..0.098 rows=13 loops=1)
+         Index Cond: ((fecha_hora)::date = '2026-03-14'::date)
+         Buffers: shared hit=1 read=2
+   ->  Index Scan using venta_tul_fecha_hora_idx on venta_tul venta_5  (cost=0.28..8.41 rows=7 width=14) (actual time=0.079..0.084 rows=10 loops=1)
+         Index Cond: ((fecha_hora)::date = '2026-03-14'::date)
+         Buffers: shared hit=1 read=2
+ Planning:
+   Buffers: shared hit=89 read=5
+ Planning Time: 1.589 ms
+ Execution Time: 0.700 ms
+(21 filas)
+
+== I3 antes
+                                                                                             QUERY PLAN                                                                                             
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Append  (cost=0.00..1395.74 rows=73 width=18) (actual time=1.807..11.312 rows=72 loops=1)
+   Buffers: shared hit=476
+   ->  Seq Scan on venta_izc venta_1  (cost=0.00..353.70 rows=20 width=18) (actual time=1.806..1.859 rows=25 loops=1)
+         Filter: ((fecha_hora >= '2026-11-23 00:00:00'::timestamp without time zone) AND (fecha_hora < '2026-12-01 00:00:00'::timestamp without time zone) AND ((canal)::text = 'DOMICILIO'::text))
+         Rows Removed by Filter: 13272
+         Buffers: shared hit=121
+   ->  Seq Scan on venta_tla venta_2  (cost=0.00..460.85 rows=23 width=18) (actual time=3.961..4.028 rows=19 loops=1)
+         Filter: ((fecha_hora >= '2026-11-23 00:00:00'::timestamp without time zone) AND (fecha_hora < '2026-12-01 00:00:00'::timestamp without time zone) AND ((canal)::text = 'DOMICILIO'::text))
+         Rows Removed by Filter: 17344
+         Buffers: shared hit=157
+   ->  Seq Scan on venta_eca venta_3  (cost=0.00..281.80 rows=10 width=18) (actual time=2.527..2.558 rows=9 loops=1)
+         Filter: ((fecha_hora >= '2026-11-23 00:00:00'::timestamp without time zone) AND (fecha_hora < '2026-12-01 00:00:00'::timestamp without time zone) AND ((canal)::text = 'DOMICILIO'::text))
+         Rows Removed by Filter: 10608
+         Buffers: shared hit=96
+   ->  Seq Scan on venta_nau venta_4  (cost=0.00..210.78 rows=10 width=18) (actual time=1.902..1.930 rows=10 loops=1)
+         Filter: ((fecha_hora >= '2026-11-23 00:00:00'::timestamp without time zone) AND (fecha_hora < '2026-12-01 00:00:00'::timestamp without time zone) AND ((canal)::text = 'DOMICILIO'::text))
+         Rows Removed by Filter: 7920
+         Buffers: shared hit=72
+   ->  Seq Scan on venta_tul venta_5  (cost=0.00..88.26 rows=10 width=18) (actual time=0.874..0.910 rows=9 loops=1)
+         Filter: ((fecha_hora >= '2026-11-23 00:00:00'::timestamp without time zone) AND (fecha_hora < '2026-12-01 00:00:00'::timestamp without time zone) AND ((canal)::text = 'DOMICILIO'::text))
+         Rows Removed by Filter: 3320
+         Buffers: shared hit=30
+ Planning:
+   Buffers: shared hit=63
+ Planning Time: 0.638 ms
+ Execution Time: 11.357 ms
+(26 filas)
+
+== I3 después
+                                                                           QUERY PLAN                                                                           
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Append  (cost=0.28..43.10 rows=73 width=18) (actual time=0.027..0.110 rows=72 loops=1)
+   Buffers: shared hit=11 read=9
+   ->  Index Scan using venta_izc_fecha_hora_idx1 on venta_izc venta_1  (cost=0.28..8.68 rows=20 width=18) (actual time=0.027..0.031 rows=25 loops=1)
+         Index Cond: ((fecha_hora >= '2026-11-23 00:00:00'::timestamp without time zone) AND (fecha_hora < '2026-12-01 00:00:00'::timestamp without time zone))
+         Buffers: shared hit=2 read=2
+   ->  Index Scan using venta_tla_fecha_hora_idx1 on venta_tla venta_2  (cost=0.28..8.74 rows=23 width=18) (actual time=0.018..0.022 rows=19 loops=1)
+         Index Cond: ((fecha_hora >= '2026-11-23 00:00:00'::timestamp without time zone) AND (fecha_hora < '2026-12-01 00:00:00'::timestamp without time zone))
+         Buffers: shared hit=3 read=2
+   ->  Index Scan using venta_eca_fecha_hora_idx1 on venta_eca venta_3  (cost=0.28..8.48 rows=10 width=18) (actual time=0.018..0.019 rows=9 loops=1)
+         Index Cond: ((fecha_hora >= '2026-11-23 00:00:00'::timestamp without time zone) AND (fecha_hora < '2026-12-01 00:00:00'::timestamp without time zone))
+         Buffers: shared hit=2 read=2
+   ->  Index Scan using venta_nau_fecha_hora_idx1 on venta_nau venta_4  (cost=0.28..8.48 rows=10 width=18) (actual time=0.017..0.019 rows=10 loops=1)
+         Index Cond: ((fecha_hora >= '2026-11-23 00:00:00'::timestamp without time zone) AND (fecha_hora < '2026-12-01 00:00:00'::timestamp without time zone))
+         Buffers: shared hit=2 read=2
+   ->  Index Scan using venta_tul_fecha_hora_idx1 on venta_tul venta_5  (cost=0.15..8.36 rows=10 width=18) (actual time=0.012..0.014 rows=9 loops=1)
+         Index Cond: ((fecha_hora >= '2026-11-23 00:00:00'::timestamp without time zone) AND (fecha_hora < '2026-12-01 00:00:00'::timestamp without time zone))
+         Buffers: shared hit=2 read=1
+ Planning:
+   Buffers: shared hit=182 read=5
+ Planning Time: 5.387 ms
+ Execution Time: 0.128 ms
+(21 filas)
+
+== Tamaño de cada índice (suma de sus particiones)
+         indice         | tamanio 
+------------------------+---------
+ ix_venta_cliente_fecha | 1704 kB
+ ix_venta_dia           | 520 kB
+ ix_venta_domicilio     | 232 kB
+(3 filas)
+
+== N1 índice de expresión ignorado por baja selectividad
+                                                           QUERY PLAN                                                            
+---------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=1640.43..1640.44 rows=1 width=8) (actual time=7.744..7.745 rows=1 loops=1)
+   Buffers: shared hit=476
+   ->  Append  (cost=0.00..1514.96 rows=50185 width=0) (actual time=0.040..6.244 rows=50202 loops=1)
+         Buffers: shared hit=476
+         ->  Seq Scan on venta_izc venta_1  (cost=0.00..320.45 rows=12658 width=0) (actual time=0.039..1.023 rows=12676 loops=1)
+               Filter: ((fecha_hora)::date >= '2025-01-01'::date)
+               Rows Removed by Filter: 621
+               Buffers: shared hit=121
+         ->  Seq Scan on venta_tla venta_2  (cost=0.00..417.44 rows=16579 width=0) (actual time=0.045..1.547 rows=16570 loops=1)
+               Filter: ((fecha_hora)::date >= '2025-01-01'::date)
+               Rows Removed by Filter: 793
+               Buffers: shared hit=157
+         ->  Seq Scan on venta_eca venta_3  (cost=0.00..255.25 rows=10093 width=0) (actual time=0.037..0.906 rows=10095 loops=1)
+               Filter: ((fecha_hora)::date >= '2025-01-01'::date)
+               Rows Removed by Filter: 522
+               Buffers: shared hit=96
+         ->  Seq Scan on venta_nau venta_4  (cost=0.00..190.95 rows=7526 width=0) (actual time=0.027..0.643 rows=7532 loops=1)
+               Filter: ((fecha_hora)::date >= '2025-01-01'::date)
+               Rows Removed by Filter: 398
+               Buffers: shared hit=72
+         ->  Seq Scan on venta_tul venta_5  (cost=0.00..79.94 rows=3329 width=0) (actual time=0.005..0.263 rows=3329 loops=1)
+               Filter: ((fecha_hora)::date >= '2025-01-01'::date)
+               Buffers: shared hit=30
+ Planning:
+   Buffers: shared hit=12
+ Planning Time: 0.426 ms
+ Execution Time: 7.762 ms
+(27 filas)
+
+== N2 índice compuesto ignorado: falta la primera columna
+                                                                            QUERY PLAN                                                                            
+------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=1268.49..1268.50 rows=1 width=8) (actual time=2.293..2.294 rows=1 loops=1)
+   Buffers: shared hit=476
+   ->  Append  (cost=0.00..1267.01 rows=594 width=0) (actual time=0.574..2.273 rows=606 loops=1)
+         Buffers: shared hit=476
+         ->  Seq Scan on venta_izc venta_1  (cost=0.00..320.45 rows=140 width=0) (actual time=0.573..0.584 rows=140 loops=1)
+               Filter: ((fecha_hora >= '2026-11-23 00:00:00'::timestamp without time zone) AND (fecha_hora < '2026-12-01 00:00:00'::timestamp without time zone))
+               Rows Removed by Filter: 13157
+               Buffers: shared hit=121
+         ->  Seq Scan on venta_tla venta_2  (cost=0.00..417.44 rows=184 width=0) (actual time=0.697..0.743 rows=184 loops=1)
+               Filter: ((fecha_hora >= '2026-11-23 00:00:00'::timestamp without time zone) AND (fecha_hora < '2026-12-01 00:00:00'::timestamp without time zone))
+               Rows Removed by Filter: 17179
+               Buffers: shared hit=157
+         ->  Seq Scan on venta_eca venta_3  (cost=0.00..255.25 rows=89 width=0) (actual time=0.421..0.428 rows=97 loops=1)
+               Filter: ((fecha_hora >= '2026-11-23 00:00:00'::timestamp without time zone) AND (fecha_hora < '2026-12-01 00:00:00'::timestamp without time zone))
+               Rows Removed by Filter: 10520
+               Buffers: shared hit=96
+         ->  Seq Scan on venta_nau venta_4  (cost=0.00..190.95 rows=86 width=0) (actual time=0.339..0.357 rows=86 loops=1)
+               Filter: ((fecha_hora >= '2026-11-23 00:00:00'::timestamp without time zone) AND (fecha_hora < '2026-12-01 00:00:00'::timestamp without time zone))
+               Rows Removed by Filter: 7844
+               Buffers: shared hit=72
+         ->  Seq Scan on venta_tul venta_5  (cost=0.00..79.94 rows=95 width=0) (actual time=0.130..0.137 rows=99 loops=1)
+               Filter: ((fecha_hora >= '2026-11-23 00:00:00'::timestamp without time zone) AND (fecha_hora < '2026-12-01 00:00:00'::timestamp without time zone))
+               Rows Removed by Filter: 3230
+               Buffers: shared hit=30
+ Planning Time: 0.315 ms
+ Execution Time: 2.308 ms
+(26 filas)
+
+== N3 índice de expresión ignorado: otra expresión
+                                                        QUERY PLAN                                                         
+---------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=1266.01..1266.02 rows=1 width=8) (actual time=3.914..3.915 rows=1 loops=1)
+   Buffers: shared hit=476
+   ->  Append  (cost=0.00..1265.36 rows=263 width=0) (actual time=0.664..3.911 rows=86 loops=1)
+         Buffers: shared hit=476
+         ->  Seq Scan on venta_izc venta_1  (cost=0.00..320.45 rows=66 width=0) (actual time=0.663..1.016 rows=19 loops=1)
+               Filter: (date_trunc('day'::text, fecha_hora) = '2026-03-14 00:00:00'::timestamp without time zone)
+               Rows Removed by Filter: 13278
+               Buffers: shared hit=121
+         ->  Seq Scan on venta_tla venta_2  (cost=0.00..417.44 rows=87 width=0) (actual time=0.868..1.354 rows=28 loops=1)
+               Filter: (date_trunc('day'::text, fecha_hora) = '2026-03-14 00:00:00'::timestamp without time zone)
+               Rows Removed by Filter: 17335
+               Buffers: shared hit=157
+         ->  Seq Scan on venta_eca venta_3  (cost=0.00..255.25 rows=53 width=0) (actual time=0.514..0.751 rows=16 loops=1)
+               Filter: (date_trunc('day'::text, fecha_hora) = '2026-03-14 00:00:00'::timestamp without time zone)
+               Rows Removed by Filter: 10601
+               Buffers: shared hit=96
+         ->  Seq Scan on venta_nau venta_4  (cost=0.00..190.95 rows=40 width=0) (actual time=0.368..0.550 rows=13 loops=1)
+               Filter: (date_trunc('day'::text, fecha_hora) = '2026-03-14 00:00:00'::timestamp without time zone)
+               Rows Removed by Filter: 7917
+               Buffers: shared hit=72
+         ->  Seq Scan on venta_tul venta_5  (cost=0.00..79.94 rows=17 width=0) (actual time=0.032..0.234 rows=10 loops=1)
+               Filter: (date_trunc('day'::text, fecha_hora) = '2026-03-14 00:00:00'::timestamp without time zone)
+               Rows Removed by Filter: 3319
+               Buffers: shared hit=30
+ Planning Time: 0.249 ms
+ Execution Time: 3.928 ms
+(26 filas)
+
