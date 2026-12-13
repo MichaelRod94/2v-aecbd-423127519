@@ -1,0 +1,193 @@
+SET
+== Fragmentos y su predicado
+     fragmento     |      predicado      | filas 
+-------------------+---------------------+-------
+ venta_eca         | FOR VALUES IN ('3') | 10617
+ venta_izc         | FOR VALUES IN ('1') | 13297
+ venta_nau         | FOR VALUES IN ('4') |  7930
+ venta_tla         | FOR VALUES IN ('2') | 17363
+ venta_tul         | FOR VALUES IN ('5') |  3329
+ detalle_venta_eca | FOR VALUES IN ('3') | 25484
+ detalle_venta_izc | FOR VALUES IN ('1') | 34674
+ detalle_venta_nau | FOR VALUES IN ('4') | 19728
+ detalle_venta_tla | FOR VALUES IN ('2') | 43247
+ detalle_venta_tul | FOR VALUES IN ('5') |  7557
+(10 filas)
+
+== Completitud: la suma de los fragmentos es igual al total
+ total_venta | suma_fragmentos | total_detalle | suma_fragmentos_detalle 
+-------------+-----------------+---------------+-------------------------
+       52536 |           52536 |        130690 |                  130690
+(1 fila)
+
+== Reconstrucción: venta = venta_izc ∪ venta_tla ∪ venta_eca ∪ venta_nau ∪ venta_tul
+ sobran | faltan 
+--------+--------
+      0 |      0
+(1 fila)
+
+== Reconstrucción del fragmento derivado: detalle_venta = ∪ detalle_venta_k
+ sobran | faltan 
+--------+--------
+      0 |      0
+(1 fila)
+
+== Disyunción: ningún ticket aparece en dos fragmentos
+ tickets_repetidos 
+-------------------
+                 0
+(1 fila)
+
+== Disyunción: cada fragmento contiene solo el valor de su predicado
+ fragmento | min_sucursal | max_sucursal 
+-----------+--------------+--------------
+ venta_izc |            1 |            1
+ venta_tla |            2 |            2
+ venta_eca |            3 |            3
+ venta_nau |            4 |            4
+ venta_tul |            5 |            5
+(5 filas)
+
+== Fragmentación derivada: cada renglón vive en el fragmento de su ticket
+ renglones_en_otro_fragmento 
+-----------------------------
+                           0
+(1 fila)
+
+== Sin filtro por sucursal: se recorren los 5 fragmentos
+                                        QUERY PLAN                                        
+------------------------------------------------------------------------------------------
+ Aggregate (actual rows=1 loops=1)
+   ->  Append (actual rows=2176 loops=1)
+         ->  Seq Scan on venta_izc venta_1 (actual rows=501 loops=1)
+               Filter: (fecha_hora >= '2026-11-01 00:00:00'::timestamp without time zone)
+               Rows Removed by Filter: 12796
+         ->  Seq Scan on venta_tla venta_2 (actual rows=664 loops=1)
+               Filter: (fecha_hora >= '2026-11-01 00:00:00'::timestamp without time zone)
+               Rows Removed by Filter: 16699
+         ->  Seq Scan on venta_eca venta_3 (actual rows=346 loops=1)
+               Filter: (fecha_hora >= '2026-11-01 00:00:00'::timestamp without time zone)
+               Rows Removed by Filter: 10271
+         ->  Seq Scan on venta_nau venta_4 (actual rows=308 loops=1)
+               Filter: (fecha_hora >= '2026-11-01 00:00:00'::timestamp without time zone)
+               Rows Removed by Filter: 7622
+         ->  Seq Scan on venta_tul venta_5 (actual rows=357 loops=1)
+               Filter: (fecha_hora >= '2026-11-01 00:00:00'::timestamp without time zone)
+               Rows Removed by Filter: 2972
+ Planning Time: 1.576 ms
+ Execution Time: 10.937 ms
+(19 filas)
+
+== Poda al planear: con un valor constante solo aparece venta_tla
+                                                 QUERY PLAN                                                 
+------------------------------------------------------------------------------------------------------------
+ Aggregate (actual rows=1 loops=1)
+   ->  Seq Scan on venta_tla venta (actual rows=664 loops=1)
+         Filter: ((fecha_hora >= '2026-11-01 00:00:00'::timestamp without time zone) AND (id_sucursal = 2))
+         Rows Removed by Filter: 16699
+ Planning Time: 0.174 ms
+ Execution Time: 0.784 ms
+(6 filas)
+
+== Poda al ejecutar: con un parámetro el plan genérico lleva los 5, y al ejecutar quita 4
+SET
+PREPARE
+                              QUERY PLAN                               
+-----------------------------------------------------------------------
+ Aggregate (actual rows=1 loops=1)
+   ->  Append (actual rows=10617 loops=1)
+         Subplans Removed: 4
+         ->  Seq Scan on venta_eca venta_1 (actual rows=10617 loops=1)
+               Filter: (id_sucursal = $1)
+ Planning Time: 1.351 ms
+ Execution Time: 3.963 ms
+(7 filas)
+
+DEALLOCATE
+RESET
+== Unión partición contra partición: venta_k ⋈ detalle_venta_k, sin cruzar sucursales
+SET
+SET
+                                            QUERY PLAN                                            
+--------------------------------------------------------------------------------------------------
+ Gather
+   Workers Planned: 2
+   ->  Parallel Append
+         ->  HashAggregate
+               Group Key: v_1.id_sucursal
+               ->  Hash Join
+                     Hash Cond: ((d_1.id_sucursal = v_1.id_sucursal) AND (d_1.folio = v_1.folio))
+                     ->  Seq Scan on detalle_venta_tla d_1
+                     ->  Hash
+                           ->  Seq Scan on venta_tla v_1
+         ->  HashAggregate
+               Group Key: v.id_sucursal
+               ->  Hash Join
+                     Hash Cond: ((d.id_sucursal = v.id_sucursal) AND (d.folio = v.folio))
+                     ->  Seq Scan on detalle_venta_izc d
+                     ->  Hash
+                           ->  Seq Scan on venta_izc v
+         ->  HashAggregate
+               Group Key: v_2.id_sucursal
+               ->  Hash Join
+                     Hash Cond: ((d_2.id_sucursal = v_2.id_sucursal) AND (d_2.folio = v_2.folio))
+                     ->  Seq Scan on detalle_venta_eca d_2
+                     ->  Hash
+                           ->  Seq Scan on venta_eca v_2
+         ->  HashAggregate
+               Group Key: v_3.id_sucursal
+               ->  Hash Join
+                     Hash Cond: ((d_3.id_sucursal = v_3.id_sucursal) AND (d_3.folio = v_3.folio))
+                     ->  Seq Scan on detalle_venta_nau d_3
+                     ->  Hash
+                           ->  Seq Scan on venta_nau v_3
+         ->  HashAggregate
+               Group Key: v_4.id_sucursal
+               ->  Hash Join
+                     Hash Cond: ((d_4.id_sucursal = v_4.id_sucursal) AND (d_4.folio = v_4.folio))
+                     ->  Seq Scan on detalle_venta_tul d_4
+                     ->  Hash
+                           ->  Seq Scan on venta_tul v_4
+(38 filas)
+
+RESET
+RESET
+== Sucursal nueva (Tecámac): sin partición se rechaza, con partición entra
+BEGIN
+INSERT 0 1
+INSERT 0 1
+DO
+psql:C:/Users/desarrollo 6/Documents/GitHub/ProyectoVueltaA/2v-aecbd-423127519/sql/06_particiones.sql:118: NOTICE:  Rechazada (SQLSTATE 23514): no se encontró una partición de «venta» para el registro
+CREATE TABLE
+CREATE TABLE
+ fragmento | id_sucursal | folio 
+-----------+-------------+-------
+ venta_tec |           6 |     1
+(1 fila)
+
+INSERT 0 1
+La partición nueva hereda los índices de 05 y los triggers de 03:
+               indice                
+-------------------------------------
+ venta_tec_pkey
+ venta_tec_id_cliente_fecha_hora_idx
+ venta_tec_fecha_hora_idx
+ venta_tec_fecha_hora_idx1
+(4 filas)
+
+           trigger            
+------------------------------
+ RI_ConstraintTrigger_c_22873
+ RI_ConstraintTrigger_c_22874
+ RI_ConstraintTrigger_c_22876
+ RI_ConstraintTrigger_c_22877
+ trg_detalle_venta_inventario
+ trg_detalle_venta_precio
+(6 filas)
+
+ROLLBACK
+ sucursales | venta_tec_tras_rollback 
+------------+-------------------------
+          5 | 
+(1 fila)
+
