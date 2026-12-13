@@ -1,0 +1,6 @@
+[
+  {"sku": "FRE-9001", "fabricante": "Brembo", "numero_parte": "AP-9001", "descripcion": "Balata delantera cerámica",
+   "id_categoria": 1, "costo": 420.00, "precio_lista": 590.00},
+  {"sku": "FIL-9002", "fabricante": "Gonher", "numero_parte": "AP-9002", "descripcion": "Filtro de aceite alto flujo",
+   "id_categoria": 6, "unidad": "PZA", "costo": 65.50, "precio_lista": 92.00}
+]

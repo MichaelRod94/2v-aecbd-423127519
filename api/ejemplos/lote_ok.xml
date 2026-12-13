@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<productos>
+  <producto>
+    <sku>FRE-9003</sku>
+    <fabricante>Brembo</fabricante>
+    <numero_parte>AP-9003</numero_parte>
+    <descripcion>Disco de freno ventilado</descripcion>
+    <id_categoria>1</id_categoria>
+    <costo>780.00</costo>
+    <precio_lista>1050.00</precio_lista>
+  </producto>
+  <producto>
+    <sku>SUS-9004</sku>
+    <fabricante>Monroe</fabricante>
+    <numero_parte>AP-9004</numero_parte>
+    <descripcion>Amortiguador trasero de gas</descripcion>
+    <id_categoria>2</id_categoria>
+    <unidad>PZA</unidad>
+    <costo>890.00</costo>
+    <precio_lista>1240.00</precio_lista>
+    <activo>true</activo>
+  </producto>
+</productos>
