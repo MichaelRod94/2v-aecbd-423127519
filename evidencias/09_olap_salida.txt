@@ -1,0 +1,267 @@
+SET
+== O1 · ROLLUP año > trimestre > mes (drill-down / roll-up)
+ anio | trimestre | mes |       nivel        |  importe  |  margen  | margen_pct 
+------+-----------+-----+--------------------+-----------+----------+------------
+ 2024 |         4 |  12 | mes                |   9573089 |  2243300 |       23.4
+ 2024 |         4 |     | subtotal trimestre |   9573089 |  2243300 |       23.4
+ 2024 |           |     | subtotal año       |   9573089 |  2243300 |       23.4
+ 2025 |         1 |   1 | mes                |   7127302 |  1688175 |       23.7
+ 2025 |         1 |   2 | mes                |   8319925 |  1954675 |       23.5
+ 2025 |         1 |   3 | mes                |   8804596 |  2060762 |       23.4
+ 2025 |         1 |     | subtotal trimestre |  24251823 |  5703612 |       23.5
+ 2025 |         2 |   4 | mes                |   8551556 |  2023471 |       23.7
+ 2025 |         2 |   5 | mes                |   8838812 |  2108000 |       23.8
+ 2025 |         2 |   6 | mes                |   8246377 |  1972814 |       23.9
+ 2025 |         2 |     | subtotal trimestre |  25636744 |  6104286 |       23.8
+ 2025 |         3 |   7 | mes                |   8859914 |  2100245 |       23.7
+ 2025 |         3 |   8 | mes                |   8471339 |  1991225 |       23.5
+ 2025 |         3 |   9 | mes                |   8476365 |  1992421 |       23.5
+ 2025 |         3 |     | subtotal trimestre |  25807617 |  6083891 |       23.6
+ 2025 |         4 |  10 | mes                |   8983878 |  2118694 |       23.6
+ 2025 |         4 |  11 | mes                |   7737745 |  1863390 |       24.1
+ 2025 |         4 |  12 | mes                |  10592684 |  2503613 |       23.6
+ 2025 |         4 |     | subtotal trimestre |  27314307 |  6485697 |       23.7
+ 2025 |           |     | subtotal año       | 103010491 | 24377485 |       23.7
+ 2026 |         1 |   1 | mes                |   8039999 |  1893307 |       23.5
+ 2026 |         1 |   2 | mes                |   7906870 |  1876215 |       23.7
+ 2026 |         1 |   3 | mes                |   8345481 |  1988081 |       23.8
+ 2026 |         1 |     | subtotal trimestre |  24292350 |  5757604 |       23.7
+ 2026 |         2 |   4 | mes                |   8525292 |  2054014 |       24.1
+ 2026 |         2 |   5 | mes                |   8103899 |  1996000 |       24.6
+ 2026 |         2 |   6 | mes                |   8958341 |  2151583 |       24.0
+ 2026 |         2 |     | subtotal trimestre |  25587532 |  6201596 |       24.2
+ 2026 |         3 |   7 | mes                |   8421885 |  2030627 |       24.1
+ 2026 |         3 |   8 | mes                |   8392894 |  2007676 |       23.9
+ 2026 |         3 |   9 | mes                |   7990553 |  1951692 |       24.4
+ 2026 |         3 |     | subtotal trimestre |  24805332 |  5989995 |       24.1
+ 2026 |         4 |  10 | mes                |   8144578 |  1986168 |       24.4
+ 2026 |         4 |  11 | mes                |   7981423 |  1903888 |       23.9
+ 2026 |         4 |     | subtotal trimestre |  16126001 |  3890056 |       24.1
+ 2026 |           |     | subtotal año       |  90811216 | 21839251 |       24.0
+      |           |     | total              | 203394796 | 48460037 |       23.8
+(37 filas)
+
+== O2 · PN-01 · Tres meses pico por categoría (roll-up + RANK)
+      categoria       | lugar | nombre_mes | unidades_mes | sobre_promedio_pct 
+----------------------+-------+------------+--------------+--------------------
+ Afinación            |     1 | diciembre  |         2357 |                 43
+ Afinación            |     2 | abril      |         2017 |                 23
+ Afinación            |     3 | octubre    |         1762 |                  7
+ Carrocería y plumas  |     1 | septiembre |         1840 |                 29
+ Carrocería y plumas  |     2 | julio      |         1807 |                 27
+ Carrocería y plumas  |     3 | agosto     |         1717 |                 20
+ Eléctrico y baterías |     1 | diciembre  |         1922 |                 56
+ Eléctrico y baterías |     2 | febrero    |         1610 |                 30
+ Eléctrico y baterías |     3 | enero      |         1548 |                 25
+ Enfriamiento         |     1 | mayo       |         2691 |                 30
+ Enfriamiento         |     2 | abril      |         2630 |                 28
+ Enfriamiento         |     3 | marzo      |         2419 |                 17
+ Filtros              |     1 | octubre    |         1378 |                 11
+ Filtros              |     2 | noviembre  |         1367 |                 10
+ Filtros              |     3 | diciembre  |         1363 |                  9
+ Frenos               |     1 | diciembre  |         1727 |                 13
+ Frenos               |     2 | marzo      |         1683 |                 10
+ Frenos               |     3 | julio      |         1634 |                  6
+ Lubricantes          |     1 | octubre    |         2101 |                 20
+ Lubricantes          |     2 | diciembre  |         1985 |                 13
+ Lubricantes          |     3 | julio      |         1786 |                  2
+ Suspensión           |     1 | agosto     |         2142 |                 27
+ Suspensión           |     2 | junio      |         2110 |                 25
+ Suspensión           |     3 | julio      |         2093 |                 24
+(24 filas)
+
+== O3 · PN-02 · CUBE sucursal × tipo de cliente (roll-up en todas las direcciones)
+ sucursal | tipo_cliente |  importe  |  margen  | margen_pct 
+----------+--------------+-----------+----------+------------
+ ECA      | FLOTILLA     |   1386101 |   330008 |       23.8
+ ECA      | PARTICULAR   |   2965568 |   914663 |       30.8
+ ECA      | PUBLICO      |   8689581 |  2682900 |       30.9
+ ECA      | TALLER       |  26186051 |  5562301 |       21.2
+ ECA      | (todos)      |  39227301 |  9489872 |       24.2
+ IZC      | FLOTILLA     |   2946982 |   675587 |       22.9
+ IZC      | PARTICULAR   |   2886249 |   889054 |       30.8
+ IZC      | PUBLICO      |   8517392 |  2625147 |       30.8
+ IZC      | TALLER       |  40949839 |  8727336 |       21.3
+ IZC      | (todos)      |  55300461 | 12917123 |       23.4
+ NAU      | FLOTILLA     |    618662 |   141418 |       22.9
+ NAU      | PARTICULAR   |   2048467 |   632913 |       30.9
+ NAU      | PUBLICO      |   6238216 |  1923401 |       30.8
+ NAU      | TALLER       |  22360486 |  4742282 |       21.2
+ NAU      | (todos)      |  31265831 |  7440014 |       23.8
+ TLA      | FLOTILLA     |   3470481 |   806541 |       23.2
+ TLA      | PARTICULAR   |   4031034 |  1241884 |       30.8
+ TLA      | PUBLICO      |  12910360 |  3981878 |       30.8
+ TLA      | TALLER       |  46410842 |  9912666 |       21.4
+ TLA      | (todos)      |  66822717 | 15942968 |       23.9
+ TUL      | FLOTILLA     |    270682 |    61533 |       22.7
+ TUL      | PARTICULAR   |   1122342 |   345329 |       30.8
+ TUL      | PUBLICO      |   2775517 |   850212 |       30.6
+ TUL      | TALLER       |   6609946 |  1412986 |       21.4
+ TUL      | (todos)      |  10778487 |  2670059 |       24.8
+ (todas)  | FLOTILLA     |   8692907 |  2015087 |       23.2
+ (todas)  | PARTICULAR   |  13053661 |  4023844 |       30.8
+ (todas)  | PUBLICO      |  39131065 | 12063536 |       30.8
+ (todas)  | TALLER       | 142517164 | 30357570 |       21.3
+ (todas)  | (todos)      | 203394796 | 48460037 |       23.8
+(30 filas)
+
+== O4 · PN-02 · Participación mensual por sucursal (pivot + cambio contra el mes anterior)
+ anio_mes |  cadena  | vs_mes_ant_pct | izc_pct | tla_pct | eca_pct | nau_pct | tul_pct 
+----------+----------+----------------+---------+---------+---------+---------+---------
+ 2024-12  |  9573089 |                |    29.1 |    32.8 |    20.6 |    17.5 |        
+ 2025-01  |  7127302 |          -25.5 |    25.2 |    34.2 |    23.2 |    17.4 |        
+ 2025-02  |  8319925 |           16.7 |    28.3 |    31.1 |    23.4 |    17.2 |        
+ 2025-03  |  8804596 |            5.8 |    27.7 |    34.4 |    22.1 |    15.8 |        
+ 2025-04  |  8551556 |           -2.9 |    27.1 |    34.1 |    22.6 |    16.1 |        
+ 2025-05  |  8838812 |            3.4 |    25.7 |    34.2 |    20.5 |    19.6 |        
+ 2025-06  |  8246377 |           -6.7 |    29.6 |    30.8 |    24.7 |    14.8 |        
+ 2025-07  |  8859914 |            7.4 |    28.1 |    34.6 |    20.5 |    16.7 |        
+ 2025-08  |  8471339 |           -4.4 |    26.3 |    34.7 |    22.0 |    17.0 |        
+ 2025-09  |  8476365 |            0.1 |    28.6 |    33.8 |    22.6 |    15.0 |        
+ 2025-10  |  8983878 |            6.0 |    26.4 |    35.7 |    21.5 |    16.3 |        
+ 2025-11  |  7737745 |          -13.9 |    31.1 |    33.3 |    22.8 |    12.7 |        
+ 2025-12  | 10592684 |           36.9 |    27.2 |    32.9 |    21.1 |    17.1 |     1.8
+ 2026-01  |  8039999 |          -24.1 |    29.6 |    30.8 |    20.9 |    14.7 |     4.1
+ 2026-02  |  7906870 |           -1.7 |    27.0 |    33.4 |    20.0 |    15.0 |     4.7
+ 2026-03  |  8345481 |            5.5 |    27.3 |    32.8 |    17.9 |    14.9 |     7.1
+ 2026-04  |  8525292 |            2.2 |    27.5 |    32.9 |    14.0 |    15.8 |     9.7
+ 2026-05  |  8103899 |           -4.9 |    26.6 |    33.2 |    14.4 |    13.2 |    12.6
+ 2026-06  |  8958341 |           10.5 |    28.1 |    31.9 |    14.1 |    12.5 |    13.4
+ 2026-07  |  8421885 |           -6.0 |    25.1 |    31.0 |    13.4 |    15.2 |    15.3
+ 2026-08  |  8392894 |           -0.3 |    23.6 |    33.0 |    15.6 |    12.5 |    15.3
+ 2026-09  |  7990553 |           -4.8 |    25.7 |    31.8 |    14.1 |    13.4 |    15.1
+ 2026-10  |  8144578 |            1.9 |    25.4 |    30.4 |    14.6 |    13.3 |    16.2
+ 2026-11  |  7981423 |           -2.0 |    25.7 |    30.0 |    16.0 |    13.9 |    14.3
+(24 filas)
+
+== O5 · PN-03 · Productos que caen contra el mismo mes del año anterior en cada uno de los últimos 6 meses
+   sku    |           descripcion           |                  aplicaciones                   | activo | mismos_6m_anio_ant | ult_6m | cambio_pct 
+----------+---------------------------------+-------------------------------------------------+--------+--------------------+--------+------------
+ ENF-0007 | Bomba de agua                   | Fiesta, Hilux, March, Sedán, Spark              | f      |                130 |      0 |       -100
+ FRE-0020 | Cilindro maestro de frenos      | Attitude, Aveo, Civic, CR-V, Hilux              | f      |                762 |      0 |       -100
+ FIL-0011 | Filtro de gasolina              | Attitude, Corolla, CR-V, Figo, Tsuru            | t      |                150 |     81 |        -46
+ SUS-0013 | Rótula inferior                 | Aveo, Fiesta, Hilux, Jetta, March, Sedán, Spark | t      |                407 |    220 |        -46
+ SUS-0020 | Buje de horquilla               | Beat, CR-V, Gol, Spark, Tsuru                   | t      |                235 |    139 |        -41
+ ENF-0003 | Radiador                        | Attitude, Fiesta, Sedán, Tsuru, Yaris           | t      |                758 |    518 |        -32
+ FIL-0001 | Filtro de aceite                | Fiesta, Tsuru                                   | t      |                799 |    540 |        -32
+ ENF-0008 | Bomba de agua                   | Fiesta, Jetta, NP300, Sedán                     | t      |               1044 |    717 |        -31
+ FIL-0008 | Filtro de aire                  | Beat, CR-V, Fiesta, Figo, Ranger, Tsuru         | t      |                727 |    499 |        -31
+ ENF-0004 | Radiador                        | Tsuru                                           | t      |               1054 |    738 |        -30
+ ENF-0013 | Manguera superior de radiador   | CR-V, Ranger, Sedán                             | t      |                964 |    694 |        -28
+ AFI-0021 | Kit de afinación                | Chevy, Fiesta, Forte, Hilux, Tsuru, Vento       | t      |                529 |    384 |        -27
+ ENF-0001 | Radiador                        | Attitude, Aveo, Beat, March, Rio, Tsuru, Yaris  | t      |               1004 |    734 |        -27
+ SUS-0012 | Terminal de dirección           | Attitude, Civic, Gol, Hilux, March, Tsuru       | t      |               1282 |    994 |        -22
+ LUB-0018 | Aditivo limpiador de inyectores | Universal                                       | t      |                859 |    697 |        -19
+(15 filas)
+
+== O5b · PN-03 · Piezas para Tsuru o Sedán contra el resto
+     grupo     | productos | jun_nov_2025 | jun_nov_2026 | cambio_pct 
+---------------+-----------+--------------+--------------+------------
+ Tsuru o Sedán |        36 |        14159 |        10273 |      -27.4
+ resto         |       126 |        62607 |        65535 |        4.7
+(2 filas)
+
+== O6 · PN-04 · Talleres frecuentes sin comprar en más de 90 días, por sucursal principal
+ sucursal | frecuentes | perdidos | perdidos_pct | ingreso_mensual_perdido | ingreso_no_recibido 
+----------+------------+----------+--------------+-------------------------+---------------------
+ ECA      |         61 |       27 |         44.3 |                  710509 |             6415571
+ IZC      |         58 |       11 |         19.0 |                  298724 |             2854888
+ TLA      |         92 |       11 |         12.0 |                  331956 |             2736331
+ NAU      |         41 |       10 |         24.4 |                  280812 |             2670871
+ TUL      |         44 |        5 |         11.4 |                  175923 |              928421
+ (todas)  |        296 |       64 |         21.6 |                 1797924 |            15606082
+(6 filas)
+
+== O7 · PN-05 · Ingreso por tipo de cliente, por sucursal y por día de la semana (GROUPING SETS + pivot)
+    corte     |  taller   | flotilla | particular | publico  |   total   | empresas_pct 
+--------------+-----------+----------+------------+----------+-----------+--------------
+ sucursal ECA |  26186051 |  1386101 |    2965568 |  8689581 |  39227301 |         70.3
+ sucursal IZC |  40949839 |  2946982 |    2886249 |  8517392 |  55300461 |         79.4
+ sucursal NAU |  22360486 |   618662 |    2048467 |  6238216 |  31265831 |         73.5
+ sucursal TLA |  46410842 |  3470481 |    4031034 | 12910360 |  66822717 |         74.6
+ sucursal TUL |   6609946 |   270682 |    1122342 |  2775517 |  10778487 |         63.8
+ 1 lunes      |  25383476 |  1830425 |    1901481 |  5629249 |  34744630 |         78.3
+ 2 martes     |  25540364 |  1654562 |    1918902 |  5441570 |  34555398 |         78.7
+ 3 miércoles  |  24962575 |  1540945 |    1794186 |  5653449 |  33951155 |         78.1
+ 4 jueves     |  25761319 |  1323292 |    1587021 |  5464234 |  34135866 |         79.3
+ 5 viernes    |  25781734 |  1410869 |    2251870 |  6451939 |  35896412 |         75.8
+ 6 sábado     |  15087696 |   932815 |    2789792 |  8105599 |  26915902 |         59.5
+ 7 domingo    |           |          |     810410 |  2385023 |   3195434 |             
+ (total)      | 142517164 |  8692907 |   13053661 | 39131065 | 203394796 |         74.3
+(13 filas)
+
+== O8 · Ingreso acumulado del año, 2026 contra 2025 (slice + suma acumulada)
+ mes | acumulado_2025 | acumulado_2026 | cambio_pct 
+-----+----------------+----------------+------------
+   1 |        7127302 |        8039999 |       12.8
+   2 |       15447226 |       15946870 |        3.2
+   3 |       24251823 |       24292350 |        0.2
+   4 |       32803378 |       32817643 |        0.0
+   5 |       41642190 |       40921541 |       -1.7
+   6 |       49888567 |       49879882 |        0.0
+   7 |       58748481 |       58301768 |       -0.8
+   8 |       67219819 |       66694661 |       -0.8
+   9 |       75696184 |       74685215 |       -1.3
+  10 |       84680062 |       82829792 |       -2.2
+  11 |       92417807 |       90811216 |       -1.7
+(11 filas)
+
+== O8b · Enero-noviembre 2026 contra 2025 por sucursal (slice + roll-up)
+ sucursal | ene_nov_2025 | ene_nov_2026 | cambio_pct 
+----------+--------------+--------------+------------
+ ECA      |     20629091 |     14396246 |      -30.2
+ NAU      |     15047122 |     12737973 |      -15.3
+ TLA      |     31190487 |     29009773 |       -7.0
+ IZC      |     25551107 |     24080191 |       -5.8
+ TUL      |              |     10587032 |           
+ (cadena) |     92417807 |     90811216 |       -1.7
+(6 filas)
+
+== O9 · Dice · Suspensión y plumas en TLA y ECA, 2026 (unidades por mes)
+ mes | nombre_mes |      categoria      | tla | eca 
+-----+------------+---------------------+-----+-----
+   1 | enero      | Carrocería y plumas | 333 | 284
+   2 | febrero    | Carrocería y plumas | 498 | 238
+   3 | marzo      | Carrocería y plumas | 450 | 217
+   4 | abril      | Carrocería y plumas | 485 | 161
+   5 | mayo       | Carrocería y plumas | 412 | 215
+   6 | junio      | Carrocería y plumas | 609 | 246
+   7 | julio      | Carrocería y plumas | 551 | 245
+   8 | agosto     | Carrocería y plumas | 605 | 221
+   9 | septiembre | Carrocería y plumas | 564 | 230
+  10 | octubre    | Carrocería y plumas | 411 | 161
+  11 | noviembre  | Carrocería y plumas | 456 | 184
+   1 | enero      | Suspensión          | 504 | 271
+   2 | febrero    | Suspensión          | 400 | 259
+   3 | marzo      | Suspensión          | 519 | 253
+   4 | abril      | Suspensión          | 485 | 180
+   5 | mayo       | Suspensión          | 525 | 163
+   6 | junio      | Suspensión          | 662 | 278
+   7 | julio      | Suspensión          | 637 | 302
+   8 | agosto     | Suspensión          | 654 | 279
+   9 | septiembre | Suspensión          | 626 | 304
+  10 | octubre    | Suspensión          | 483 | 199
+  11 | noviembre  | Suspensión          | 523 | 233
+(22 filas)
+
+== O10 · Productos descontinuados: lugar en su categoría y qué pasó con sus equivalentes
+        descripcion         |   sku    | activo | lugar_categoria | productos_categoria | jun_nov_2025 | jun_nov_2026 
+----------------------------+----------+--------+-----------------+---------------------+--------------+--------------
+ Bomba de agua              | ENF-0005 | t      |              14 |                  20 |          396 |          476
+ Bomba de agua              | ENF-0006 | t      |              13 |                  20 |          423 |          498
+ Bomba de agua              | ENF-0007 | f      |              17 |                  20 |          130 |            0
+ Bomba de agua              | ENF-0008 | t      |               3 |                  20 |         1044 |          717
+ Cilindro maestro de frenos | FRE-0017 | t      |              14 |                  24 |          165 |          125
+ Cilindro maestro de frenos | FRE-0018 | t      |              10 |                  24 |          399 |          412
+ Cilindro maestro de frenos | FRE-0019 | t      |              16 |                  24 |          181 |          143
+ Cilindro maestro de frenos | FRE-0020 | f      |               4 |                  24 |          762 |            0
+(8 filas)
+
+== O11 · Meses en que un cliente compró a crédito más que su límite (roll-up por tipo)
+   tipo   | clientes_credito | clientes_sobre_limite | meses_cliente | meses_sobre_limite | vendido_credito |  exceso  
+----------+------------------+-----------------------+---------------+--------------------+-----------------+----------
+ FLOTILLA |               40 |                     3 |           649 |                  5 |         7488842 |    16829
+ TALLER   |              239 |                   213 |          3929 |               1769 |        72501616 | 26879954
+ (todos)  |              279 |                   216 |          4578 |               1774 |        79990458 | 26896783
+(3 filas)
+
