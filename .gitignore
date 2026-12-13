@@ -2,3 +2,4 @@
 __pycache__/
 .pytest_cache/
 .env
+metabase/metabase.db/*.trace.db
