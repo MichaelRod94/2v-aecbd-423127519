@@ -1,0 +1,105 @@
+SET
+== 1. Venta a crédito en Tlalnepantla con un renglón que falla
+Antes:
+ id_producto | existencia 
+-------------+------------
+           1 |         26
+          17 |          9
+(2 filas)
+
+ ultimo_folio 
+--------------
+        17363
+(1 fila)
+
+BEGIN
+INSERT 0 1
+INSERT 0 1
+SAVEPOINT
+El taller pide 50 piezas B y no hay tantas (error esperado):
+psql:C:/Users/desarrollo 6/Documents/GitHub/ProyectoVueltaA/2v-aecbd-423127519/sql/07_transacciones.sql:37: ERROR:  el nuevo registro para la relación «inventario» viola la restricción «check» «ck_inventario_existencia»
+DETALLE:  La fila que falla contiene (2, 17, -41, 5, 15, C-01).
+CONTEXTO:  sentencia SQL: «UPDATE inventario
+           SET existencia = existencia - NEW.cantidad
+         WHERE id_sucursal = NEW.id_sucursal AND id_producto = NEW.id_producto»
+función PL/pgSQL fn_detalle_venta_inventario() en la línea 10 en sentencia SQL
+ROLLBACK
+Se le vende lo que hay en mostrador: 2 piezas B
+INSERT 0 1
+COMMIT
+Después: ticket confirmado, existencias descontadas y folio consumido
+ folio |   sku    | cantidad | precio_unitario | importe | total_ticket 
+-------+----------+----------+-----------------+---------+--------------
+ 17364 | FRE-0001 |        2 |          584.00 | 1168.00 |      3972.00
+ 17364 | FRE-0017 |        2 |         1402.00 | 2804.00 |      3972.00
+(2 filas)
+
+ id_producto | existencia 
+-------------+------------
+           1 |         24
+          17 |          7
+(2 filas)
+
+ ultimo_folio 
+--------------
+        17364
+(1 fila)
+
+== 2. Traspaso de 5 piezas TLA -> NAU con 2PC
+Antes:
+ id_sucursal | existencia 
+-------------+------------
+           2 |         33
+           4 |         15
+(2 filas)
+
+BEGIN
+UPDATE 1
+INSERT 0 1
+PREPARE TRANSACTION
+BEGIN
+UPDATE 1
+PREPARE TRANSACTION
+Ambos votaron «listo»; esperan la decisión del coordinador:
+     gid      | database 
+--------------+----------
+ traspaso_nau | proyecto
+ traspaso_tla | proyecto
+(2 filas)
+
+COMMIT PREPARED
+COMMIT PREPARED
+Después (TLA -5, NAU +5):
+ id_sucursal | existencia 
+-------------+------------
+           2 |         28
+           4 |         20
+(2 filas)
+
+== 3. Traspaso de 500 piezas: NAU prepara, TLA no tiene existencia y vota «abortar»
+BEGIN
+UPDATE 1
+PREPARE TRANSACTION
+BEGIN
+psql:C:/Users/desarrollo 6/Documents/GitHub/ProyectoVueltaA/2v-aecbd-423127519/sql/07_transacciones.sql:94: ERROR:  el nuevo registro para la relación «inventario» viola la restricción «check» «ck_inventario_existencia»
+DETALLE:  La fila que falla contiene (2, 2, -472, 7, 28, F-01).
+ROLLBACK
+Solo NAU quedó preparada:
+      gid      
+---------------
+ traspaso2_nau
+(1 fila)
+
+ROLLBACK PREPARED
+Después (sin cambios respecto al paso 2) y sin transacciones pendientes:
+ id_sucursal | existencia 
+-------------+------------
+           2 |         28
+           4 |         20
+(2 filas)
+
+ preparadas_pendientes 
+-----------------------
+                     0
+(1 fila)
+
