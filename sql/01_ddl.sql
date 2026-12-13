@@ -11,6 +11,8 @@ SET client_min_messages = warning;  -- oculta los avisos de DROP … IF EXISTS
 
 BEGIN;
 
+DROP SCHEMA IF EXISTS dw CASCADE;  -- el almacén (08) se reconstruye a partir de estas tablas
+
 DROP TABLE IF EXISTS
     traspaso, detalle_compra, compra, detalle_venta, venta, inventario, proveedor,
     compatibilidad, modelo_vehiculo, marca_vehiculo, producto, categoria,

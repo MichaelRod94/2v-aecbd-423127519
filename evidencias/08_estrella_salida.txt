@@ -1,0 +1,133 @@
+SET
+SET
+CREATE SCHEMA
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE MATERIALIZED VIEW
+CREATE PROCEDURE
+CALL
+== Duración de la primera corrida
+ segundos 
+----------
+      9.6
+(1 fila)
+
+ANALYZE
+== Filas después de la primera corrida
+ dim_tiempo | dim_sucursal | dim_producto | dim_cliente | fact_venta | cubo 
+------------+--------------+--------------+-------------+------------+------
+        730 |            5 |          164 |        2501 |     130692 | 3369
+(1 fila)
+
+CALL
+== Duración de la segunda corrida (solo revisa; no inserta hechos)
+ segundos 
+----------
+      3.0
+(1 fila)
+
+== Filas después de la segunda corrida (deben ser las mismas)
+ dim_tiempo | dim_sucursal | dim_producto | dim_cliente | fact_venta | cubo 
+------------+--------------+--------------+-------------+------------+------
+        730 |            5 |          164 |        2501 |     130692 | 3369
+(1 fila)
+
+== Cuadre contra el OLTP: renglones e importe (diferencia 0)
+ dif_renglones | dif_importe | dif_cubo 
+---------------+-------------+----------
+             0 |        0.00 |     0.00
+(1 fila)
+
+== Mismo resultado en la estrella y en el cubo (filas que sobran o faltan: 0)
+ diferencias 
+-------------
+           0
+(1 fila)
+
+== Tiempo en el OLTP (venta + detalle_venta)
+                                                             QUERY PLAN                                                              
+-------------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate (actual time=493.783..680.456 rows=108 loops=1)
+   Group Key: (to_char(v.fecha_hora, 'YYYY-MM'::text)), s.clave
+   ->  Gather Merge (actual time=490.116..679.829 rows=113 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         ->  Partial GroupAggregate (actual time=227.570..391.573 rows=38 loops=3)
+               Group Key: (to_char(v.fecha_hora, 'YYYY-MM'::text)), s.clave
+               ->  Sort (actual time=220.921..229.002 rows=43564 loops=3)
+                     Sort Key: (to_char(v.fecha_hora, 'YYYY-MM'::text)), s.clave
+                     Sort Method: external merge  Disk: 2072kB
+                     Worker 0:  Sort Method: quicksort  Memory: 4014kB
+                     Worker 1:  Sort Method: quicksort  Memory: 3364kB
+                     ->  Hash Join (actual time=16.360..130.810 rows=43564 loops=3)
+                           Hash Cond: (d.id_sucursal = s.id_sucursal)
+                           ->  Parallel Hash Join (actual time=12.461..71.677 rows=43564 loops=3)
+                                 Hash Cond: ((d.id_sucursal = v.id_sucursal) AND (d.folio = v.folio))
+                                 ->  Parallel Append (actual time=0.027..24.704 rows=43564 loops=3)
+                                       ->  Parallel Seq Scan on detalle_venta_tla d_2 (actual time=0.031..18.114 rows=43249 loops=1)
+                                       ->  Parallel Seq Scan on detalle_venta_izc d_1 (actual time=0.034..15.956 rows=34674 loops=1)
+                                       ->  Parallel Seq Scan on detalle_venta_eca d_3 (actual time=0.025..3.141 rows=8495 loops=3)
+                                       ->  Parallel Seq Scan on detalle_venta_nau d_4 (actual time=0.011..6.909 rows=19728 loops=1)
+                                       ->  Parallel Seq Scan on detalle_venta_tul d_5 (actual time=0.011..3.093 rows=7557 loops=1)
+                                 ->  Parallel Hash (actual time=12.251..12.253 rows=17512 loops=3)
+                                       Buckets: 65536  Batches: 1  Memory Usage: 3008kB
+                                       ->  Parallel Append (actual time=0.005..16.137 rows=52537 loops=1)
+                                             ->  Parallel Seq Scan on venta_tla v_2 (actual time=0.004..4.484 rows=17364 loops=1)
+                                             ->  Parallel Seq Scan on venta_izc v_1 (actual time=0.009..2.643 rows=13297 loops=1)
+                                             ->  Parallel Seq Scan on venta_eca v_3 (actual time=0.004..2.159 rows=10617 loops=1)
+                                             ->  Parallel Seq Scan on venta_nau v_4 (actual time=0.002..1.062 rows=7930 loops=1)
+                                             ->  Parallel Seq Scan on venta_tul v_5 (actual time=0.004..0.215 rows=3329 loops=1)
+                           ->  Hash (actual time=1.057..1.058 rows=5 loops=3)
+                                 Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                 ->  Seq Scan on sucursal s (actual time=1.030..1.033 rows=5 loops=3)
+ Planning Time: 0.906 ms
+ Execution Time: 695.094 ms
+(35 filas)
+
+== Tiempo en la estrella
+                                                      QUERY PLAN                                                      
+----------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate (actual time=208.461..215.826 rows=108 loops=1)
+   Group Key: t.anio_mes, s.clave
+   ->  Gather Merge (actual time=208.437..215.343 rows=175 loops=1)
+         Workers Planned: 1
+         Workers Launched: 1
+         ->  Sort (actual time=141.246..141.265 rows=88 loops=2)
+               Sort Key: t.anio_mes, s.clave
+               Sort Method: quicksort  Memory: 43kB
+               Worker 0:  Sort Method: quicksort  Memory: 36kB
+               ->  Partial HashAggregate (actual time=140.530..140.641 rows=88 loops=2)
+                     Group Key: t.anio_mes, s.clave
+                     Batches: 1  Memory Usage: 160kB
+                     Worker 0:  Batches: 1  Memory Usage: 96kB
+                     ->  Hash Join (actual time=2.156..84.712 rows=65346 loops=2)
+                           Hash Cond: (f.id_sucursal = s.id_sucursal)
+                           ->  Hash Join (actual time=1.137..56.679 rows=65346 loops=2)
+                                 Hash Cond: (f.id_tiempo = t.id_tiempo)
+                                 ->  Parallel Seq Scan on fact_venta f (actual time=0.017..15.374 rows=65346 loops=2)
+                                 ->  Hash (actual time=1.043..1.045 rows=730 loops=2)
+                                       Buckets: 1024  Batches: 1  Memory Usage: 40kB
+                                       ->  Seq Scan on dim_tiempo t (actual time=0.702..0.888 rows=730 loops=2)
+                           ->  Hash (actual time=0.958..0.959 rows=5 loops=2)
+                                 Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                 ->  Seq Scan on dim_sucursal s (actual time=0.933..0.936 rows=5 loops=2)
+ Planning Time: 0.220 ms
+ Execution Time: 215.909 ms
+(26 filas)
+
+== Tiempo en el cubo materializado
+                                   QUERY PLAN                                   
+--------------------------------------------------------------------------------
+ HashAggregate (actual time=0.941..0.961 rows=108 loops=1)
+   Group Key: anio_mes, sucursal
+   Batches: 1  Memory Usage: 160kB
+   ->  Seq Scan on cubo_ventas_mes (actual time=0.005..0.162 rows=3369 loops=1)
+ Planning Time: 0.064 ms
+ Execution Time: 0.979 ms
+(6 filas)
+
