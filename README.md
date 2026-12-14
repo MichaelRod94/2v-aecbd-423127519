@@ -21,7 +21,7 @@ Las imágenes llevan versión fija: `postgres:16.16`, `metabase/metabase:v0.65.7
 ## Cómo levantar el proyecto desde cero
 
 ```powershell
-git clone <url-del-repositorio> 2v-aecbd-423127519
+git clone https://github.com/MichaelRod94/2v-aecbd-423127519.git 2v-aecbd-423127519
 cd 2v-aecbd-423127519
 docker compose up -d
 docker compose ps
